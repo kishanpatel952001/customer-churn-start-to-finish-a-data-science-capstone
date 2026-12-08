@@ -98,8 +98,13 @@ def fix_types(df):
 
     return df
 
-# Step 3 - mark_invalid (not yet solved)
-# TODO: implement
+# Step 3 - mark_invalid
+def mark_invalid(df):
+    """Turn ages outside 18-100 and negative ticket counts into missing values."""
+    df = df.copy()
+    df['age'] = df['age'].where(df['age'].between(18, 100))
+    df['support_tickets'] = df['support_tickets'].where(df['support_tickets']>=0,np.nan)
+    return df
 
 # Step 4 - churn_rate_by (not yet solved)
 # TODO: implement
