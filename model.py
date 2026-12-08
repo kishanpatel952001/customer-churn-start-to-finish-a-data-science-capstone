@@ -82,8 +82,21 @@ def audit_table(df):
         "non_numeric": non_numeric,
     }
 
-# Step 2 - fix_types (not yet solved)
-# TODO: implement
+# Step 2 - fix_types
+import pandas as pd
+
+
+def fix_types(df):
+    """Drop exact duplicates and give every column a usable type."""
+    df = df.drop_duplicates(ignore_index =True)
+    str_cols = ['plan','contract','payment_method']
+    df[str_cols] = df[str_cols].apply(lambda col: col.str.strip().str.lower())
+    expr = (df['monthly_charge'].str.replace(r'[$,\s]', '', regex=True).replace({'K': '*1e3', 'M': '*1e6', 'B': '*1e9'}, regex=True))
+    df['monthly_charge'] = pd.to_numeric(expr.dropna().map(pd.eval)).astype('float64')
+    df['signup_date'] = pd.to_datetime(df['signup_date'])
+    df['churned']= df['churned'].apply(lambda x : 1 if (x=='Yes') else 0)
+
+    return df
 
 # Step 3 - mark_invalid (not yet solved)
 # TODO: implement
