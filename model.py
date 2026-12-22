@@ -82,15 +82,34 @@ import pandas as pd
 
 def fix_types(df):
     """Drop exact duplicates and give every column a usable type."""
-    df = df.drop_duplicates(ignore_index =True)
-    str_cols = ['plan','contract','payment_method']
-    df[str_cols] = df[str_cols].apply(lambda col: col.str.strip().str.lower())
-    expr = (df['monthly_charge'].str.replace(r'[$,\s]', '', regex=True).replace({'K': '*1e3', 'M': '*1e6', 'B': '*1e9'}, regex=True))
-    df['monthly_charge'] = pd.to_numeric(expr.dropna().map(pd.eval)).astype('float64')
-    df['signup_date'] = pd.to_datetime(df['signup_date'])
-    df['churned']= df['churned'].apply(lambda x : 1 if (x=='Yes') else 0)
+    df1 = df.copy().drop_duplicates().reset_index(drop=True)
 
-    return df
+    for col in ("plan", "contract", "payment_method"):
+        df1[col] = df1[col].apply(
+            lambda v: v.strip().lower() if isinstance(v, str) else v
+        )
+
+    df1["monthly_charge"] = (
+        df1["monthly_charge"]
+        .astype("string")
+        .str.replace("$", "", regex=False)
+        .str.strip()
+        .pipe(pd.to_numeric, errors="coerce")
+        .astype(float)
+    )
+
+    df1["signup_date"] = pd.to_datetime(df1["signup_date"])
+
+    df1["churned"] = (
+        df1["churned"]
+        .astype("string")
+        .str.strip()
+        .str.lower()
+        .map({"yes": 1, "no": 0})
+        .astype(int)
+    )
+
+    return df1
 
 # Step 3 - mark_invalid
 def mark_invalid(df):
