@@ -11,6 +11,7 @@ import numpy as np
 import numpy as np
 import pandas as pd
 
+
 def load_raw_customers(n=2000, seed=7):
     """A subscription company's customer export on 2025-01-01, as messy as real ones are."""
     rs = np.random.RandomState(seed)
@@ -62,24 +63,17 @@ def load_raw_customers(n=2000, seed=7):
 
 def audit_table(df):
     """Report rows, columns, duplicate rows, missing counts and non-numeric columns."""
-
-    rows, columns = df.shape
+    rows,columns = df.shape
     duplicate_rows = int(df.duplicated().sum())
-    
-    missing_counts = df.isna().sum()
-    missing = {col: int(count) for col, count in missing_counts.items() if count > 0}
-    
-    non_numeric = [
-        col for col in df.columns
-        if not pd.api.types.is_numeric_dtype(df[col])
-    ]
-    
+    missing = {col: int(count) for col, count in df.isna().sum().items() if count > 0}
+    nonnumeric = [col for col in df.columns if not pd.api.types.is_numeric_dtype(df[col])]
+
     return {
-        "rows": int(rows),
-        "columns": int(columns),
+        "rows": rows,
+        "columns": columns,
         "duplicate_rows": duplicate_rows,
         "missing": missing,
-        "non_numeric": non_numeric,
+        "non_numeric": nonnumeric,
     }
 
 # Step 2 - fix_types
