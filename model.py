@@ -106,8 +106,16 @@ def mark_invalid(df):
     df['support_tickets'] = df['support_tickets'].where(df['support_tickets']>=0,np.nan)
     return df
 
-# Step 4 - churn_rate_by (not yet solved)
-# TODO: implement
+# Step 4 - churn_rate_by
+def churn_rate_by(df, column):
+    """Customers and churn rate for each value of column, highest rate first."""
+    df=df[df[column].notna()]
+    grouped = df.groupby(column)['churned'].agg(customers='count', churn_rate='mean')
+    return (
+        grouped.reset_index()
+        .sort_values(by=['churn_rate', column], ascending=[False, True])
+        .reset_index(drop=True)
+    )
 
 # Step 5 - find_leaky_columns (not yet solved)
 # TODO: implement
